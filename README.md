@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b46">
-<title>کیان سرویس | ثبت سفارش</title>
+<title>کیان سرویس | خدمات نصب و تعمیرات</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
@@ -21,11 +21,12 @@ textarea{min-height:75px}
 button{width:100%;padding:14px;margin-top:13px;border:0;border-radius:9px;background:#087eae;color:white;font:inherit}
 button.secondary{background:#526579}
 .hidden{display:none}
-#message{line-height:2;white-space:pre-wrap}
+.message{line-height:2;white-space:pre-wrap}
 footer{text-align:center;background:#102b46;color:white;padding:22px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>کیان سرویس</h1>
 <p>مرکز خدمات نصب و تعمیرات</p>
@@ -51,7 +52,7 @@ footer{text-align:center;background:#102b46;color:white;padding:22px}
 
 <button id="signupBtn">ثبت‌نام</button>
 <button id="loginBtn" class="secondary">ورود به حساب</button>
-<p id="authMessage"></p>
+<p id="authMessage" class="message"></p>
 </section>
 
 <section class="card hidden" id="orderCard">
@@ -91,7 +92,7 @@ footer{text-align:center;background:#102b46;color:white;padding:22px}
 <button type="submit">ثبت سفارش</button>
 </form>
 
-<p id="orderMessage"></p>
+<p id="orderMessage" class="message"></p>
 <button id="logoutBtn" class="secondary">خروج از حساب</button>
 </section>
 </main>
@@ -105,7 +106,6 @@ const SUPABASE_URL = 'https://inuinxjrmxraixldseuk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_u9GWxPv3vnW3UASYxSIKcg_wU4';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
 
 function showMessage(id, message) {
@@ -113,7 +113,12 @@ function showMessage(id, message) {
 }
 
 async function refreshPage() {
-  const {data:{session}} = await db.auth.getSession();
+  const {data:{session},error} = await db.auth.getSession();
+
+  if(error) {
+    showMessage('authMessage','خطا در بررسی حساب: '+error.message);
+    return;
+  }
 
   if(session) {
     $('authCard').classList.add('hidden');
@@ -145,7 +150,7 @@ $('signupBtn').addEventListener('click', async () => {
   });
 
   if(error) {
-    showMessage('authMessage','خطا: ' + error.message);
+    showMessage('authMessage','خطا: '+error.message);
     return;
   }
 
@@ -171,7 +176,7 @@ $('loginBtn').addEventListener('click', async () => {
   const {error} = await db.auth.signInWithPassword({email,password});
 
   if(error) {
-    showMessage('authMessage','خطا: ' + error.message);
+    showMessage('authMessage','خطا: '+error.message);
     return;
   }
 
@@ -182,9 +187,9 @@ $('loginBtn').addEventListener('click', async () => {
 $('orderForm').addEventListener('submit', async event => {
   event.preventDefault();
 
-  const {data:{user}} = await db.auth.getUser();
+  const {data:{user},error:userError} = await db.auth.getUser();
 
-  if(!user) {
+  if(userError || !user) {
     showMessage('orderMessage','ابتدا وارد حساب شوید.');
     return;
   }
@@ -204,17 +209,16 @@ $('orderForm').addEventListener('submit', async event => {
   const {error} = await db.from('orders').insert(order);
 
   if(error) {
-    showMessage('orderMessage','ثبت سفارش انجام نشد: ' + error.message);
+    showMessage('orderMessage','ثبت سفارش انجام نشد: '+error.message);
     return;
   }
 
-  showMessage('orderMessage','سفارش شما با موفقیت ثبت شد. کیان سرویس با شما تماس می‌گیرد.');
+  showMessage('orderMessage','سفارش شما با موفقیت ثبت شد.');
   $('orderForm').reset();
 });
 
 $('logoutBtn').addEventListener('click', async () => {
   await db.auth.signOut();
-  showMessage('authMessage','از حساب خارج شدید.');
   await refreshPage();
 });
 
