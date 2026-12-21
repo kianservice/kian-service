@@ -3,72 +3,65 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b46">
 <title>کیان سرویس | خدمات نصب و تعمیرات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f3f6fa;color:#172b40}
-header{background:#102b46;color:white;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{color:#d5e5f5}
-.hero{padding:45px 20px;text-align:center;background:linear-gradient(135deg,#102b46,#17618a);color:white}
-.hero h2{font-size:25px}
-.hero p{line-height:2}
-.container{max-width:850px;margin:auto;padding:20px}
-.card{background:white;border-radius:15px;padding:20px;margin:18px 0;box-shadow:0 3px 15px #0000000c}
+body{margin:0;font-family:Tahoma,Arial;background:#f1f5f9;color:#183047}
+header{background:#102b46;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 15px #0001}
 h3{color:#14547a}
-.services{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.service{background:#edf4fa;padding:14px;border-radius:10px;text-align:center}
-label{display:block;margin:15px 0 7px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ccd7e2;border-radius:9px;font:inherit;background:white}
-textarea{min-height:90px}
-button{border:0;border-radius:9px;padding:14px;background:#087eae;color:white;font:inherit;cursor:pointer;width:100%;margin-top:15px}
-button:hover{background:#075e83}
-footer{text-align:center;background:#102b46;color:white;padding:25px;line-height:2}
-a{color:inherit}
-@media(min-width:600px){.services{grid-template-columns:repeat(3,1fr)}}
+label{display:block;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd7e2;border-radius:8px;font:inherit}
+textarea{min-height:75px}
+button{width:100%;padding:14px;margin-top:13px;border:0;border-radius:9px;background:#087eae;color:white;font:inherit}
+button.secondary{background:#526579}
+.hidden{display:none}
+.message{line-height:2;white-space:pre-wrap}
+footer{text-align:center;background:#102b46;color:white;padding:22px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>کیان سرویس</h1>
 <p>مرکز خدمات نصب و تعمیرات</p>
 </header>
 
-<section class="hero">
-<h2>خدمات مطمئن، سریع و حرفه‌ای</h2>
-<p>درخواست خدمات مورد نیاز خود را ثبت کنید.<br>کیان سرویس همراه شماست.</p>
-</section>
+<main>
+<section class="card" id="authCard">
+<h3>ورود یا ثبت‌نام مشتری</h3>
 
-<main class="container">
-<section class="card">
-<h3>خدمات ما</h3>
-<div class="services">
-<div class="service">تعمیر گاز رومیزی</div>
-<div class="service">تعمیر گاز فردار</div>
-<div class="service">تعمیر هود</div>
-<div class="service">لباسشویی</div>
-<div class="service">ظرفشویی</div>
-<div class="service">یخچال و فریزر</div>
-<div class="service">ساید بای ساید</div>
-<div class="service">کولر آبی</div>
-<div class="service">آنتن هوایی</div>
-<div class="service">آنتن ماهواره</div>
-</div>
-</section>
+<label>ایمیل</label>
+<input id="email" type="email" placeholder="ایمیل شما">
 
-<section class="card">
-<h3>ثبت درخواست خدمات</h3>
-<form id="requestForm">
+<label>رمز عبور</label>
+<input id="password" type="password" placeholder="حداقل ۶ کاراکتر">
+
+<div id="signupFields">
 <label>نام و نام خانوادگی</label>
-<input id="name" required placeholder="نام شما">
+<input id="fullName" placeholder="نام شما">
 
 <label>شماره موبایل</label>
-<input id="phone" required type="tel" placeholder="شماره تماس">
+<input id="phone" type="tel" placeholder="شماره موبایل">
+</div>
 
+<button id="signupBtn">ثبت‌نام</button>
+<button id="loginBtn" class="secondary">ورود به حساب</button>
+<p id="authMessage" class="message"></p>
+</section>
+
+<section class="card hidden" id="orderCard">
+<h3>ثبت درخواست خدمات</h3>
+<p id="welcome"></p>
+
+<form id="orderForm">
 <label>نوع خدمات</label>
-<select id="type" required>
+<select id="serviceType" required>
 <option value="">انتخاب کنید</option>
 <option value="repair">تعمیرات</option>
 <option value="installation">نصب</option>
@@ -91,29 +84,149 @@ a{color:inherit}
 </select>
 
 <label>آدرس</label>
-<textarea id="address" placeholder="آدرس محل ارائه خدمات"></textarea>
+<textarea id="address" required placeholder="آدرس کامل"></textarea>
 
-<label>توضیحات درخواست</label>
-<textarea id="description" placeholder="مشکل یا توضیحات خود را بنویسید"></textarea>
+<label>شرح مشکل یا درخواست</label>
+<textarea id="description" placeholder="توضیحات بیشتر"></textarea>
 
-<button type="submit">ثبت درخواست</button>
+<button type="submit">ثبت سفارش</button>
 </form>
-<p id="message"></p>
+
+<p id="orderMessage" class="message"></p>
+<button id="logoutBtn" class="secondary">خروج از حساب</button>
 </section>
 </main>
 
 <footer>
-<strong>کیان سرویس</strong><br>
-شماره تماس: 09232795147<br>
-تمام حقوق محفوظ است.
+کیان سرویس | تماس: 09232795147
 </footer>
 
 <script>
-document.getElementById('requestForm').addEventListener('submit',function(e){
-e.preventDefault();
-document.getElementById('message').textContent=
-'صفحه اولیه آماده است؛ اتصال ثبت سفارش به سامانه در مرحله بعد انجام می‌شود.';
+const SUPABASE_URL = 'https://inuinxjrmxraixldseuk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_u9GWxPv3vnW3UASYxSIKcg_wU4';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message) {
+  $(id).textContent = message;
+}
+
+async function refreshPage() {
+  const {data:{session},error} = await db.auth.getSession();
+
+  if(error) {
+    showMessage('authMessage','خطا در بررسی حساب: '+error.message);
+    return;
+  }
+
+  if(session) {
+    $('authCard').classList.add('hidden');
+    $('orderCard').classList.remove('hidden');
+    $('welcome').textContent = 'وارد حساب شده‌اید: ' + session.user.email;
+  } else {
+    $('authCard').classList.remove('hidden');
+    $('orderCard').classList.add('hidden');
+  }
+}
+
+$('signupBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  const fullName = $('fullName').value.trim();
+  const phone = $('phone').value.trim();
+
+  if(!email || password.length < 6 || !fullName || !phone) {
+    showMessage('authMessage','لطفاً همه اطلاعات را کامل کنید. رمز باید حداقل ۶ کاراکتر باشد.');
+    return;
+  }
+
+  showMessage('authMessage','در حال ثبت‌نام...');
+
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{data:{full_name:fullName,phone:phone}}
+  });
+
+  if(error) {
+    showMessage('authMessage','خطا: '+error.message);
+    return;
+  }
+
+  if(data.session) {
+    showMessage('authMessage','ثبت‌نام موفق بود.');
+    await refreshPage();
+  } else {
+    showMessage('authMessage','ثبت‌نام انجام شد. ایمیل خود را برای تأیید حساب بررسی کنید؛ سپس وارد شوید.');
+  }
 });
+
+$('loginBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if(!email || !password) {
+    showMessage('authMessage','ایمیل و رمز عبور را وارد کنید.');
+    return;
+  }
+
+  showMessage('authMessage','در حال ورود...');
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if(error) {
+    showMessage('authMessage','خطا: '+error.message);
+    return;
+  }
+
+  showMessage('authMessage','ورود موفق بود.');
+  await refreshPage();
+});
+
+$('orderForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const {data:{user},error:userError} = await db.auth.getUser();
+
+  if(userError || !user) {
+    showMessage('orderMessage','ابتدا وارد حساب شوید.');
+    return;
+  }
+
+  const order = {
+    customer_id:user.id,
+    customer_name:user.user_metadata.full_name || user.email,
+    customer_phone:user.user_metadata.phone || '',
+    address:$('address').value.trim(),
+    appliance:$('appliance').value,
+    service_type:$('serviceType').value,
+    problem_description:$('description').value.trim()
+  };
+
+  showMessage('orderMessage','در حال ثبت سفارش...');
+
+  const {error} = await db.from('orders').insert(order);
+
+  if(error) {
+    showMessage('orderMessage','ثبت سفارش انجام نشد: '+error.message);
+    return;
+  }
+
+  showMessage('orderMessage','سفارش شما با موفقیت ثبت شد.');
+  $('orderForm').reset();
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await db.auth.signOut();
+  await refreshPage();
+});
+
+db.auth.onAuthStateChange(() => {
+  refreshPage();
+});
+
+refreshPage();
 </script>
 </body>
 </html>
