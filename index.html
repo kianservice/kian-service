@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>کیان سرویس | خدمات نصب و تعمیرات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f3f6fa;color:#172b40}
+header{background:#102b46;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{color:#d5e5f5}
+.hero{padding:45px 20px;text-align:center;background:linear-gradient(135deg,#102b46,#17618a);color:white}
+.hero h2{font-size:25px}
+.hero p{line-height:2}
+.container{max-width:850px;margin:auto;padding:20px}
+.card{background:white;border-radius:15px;padding:20px;margin:18px 0;box-shadow:0 3px 15px #0000000c}
+h3{color:#14547a}
+.services{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.service{background:#edf4fa;padding:14px;border-radius:10px;text-align:center}
+label{display:block;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd7e2;border-radius:9px;font:inherit;background:white}
+textarea{min-height:90px}
+button{border:0;border-radius:9px;padding:14px;background:#087eae;color:white;font:inherit;cursor:pointer;width:100%;margin-top:15px}
+button:hover{background:#075e83}
+footer{text-align:center;background:#102b46;color:white;padding:25px;line-height:2}
+a{color:inherit}
+@media(min-width:600px){.services{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>کیان سرویس</h1>
+<p>مرکز خدمات نصب و تعمیرات</p>
+</header>
+
+<section class="hero">
+<h2>خدمات مطمئن، سریع و حرفه‌ای</h2>
+<p>درخواست خدمات مورد نیاز خود را ثبت کنید.<br>کیان سرویس همراه شماست.</p>
+</section>
+
+<main class="container">
+<section class="card">
+<h3>خدمات ما</h3>
+<div class="services">
+<div class="service">تعمیر گاز رومیزی</div>
+<div class="service">تعمیر گاز فردار</div>
+<div class="service">تعمیر هود</div>
+<div class="service">لباسشویی</div>
+<div class="service">ظرفشویی</div>
+<div class="service">یخچال و فریزر</div>
+<div class="service">ساید بای ساید</div>
+<div class="service">کولر آبی</div>
+<div class="service">آنتن هوایی</div>
+<div class="service">آنتن ماهواره</div>
+</div>
+</section>
+
+<section class="card">
+<h3>ثبت درخواست خدمات</h3>
+<form id="requestForm">
+<label>نام و نام خانوادگی</label>
+<input id="name" required placeholder="نام شما">
+
+<label>شماره موبایل</label>
+<input id="phone" required type="tel" placeholder="شماره تماس">
+
+<label>نوع خدمات</label>
+<select id="type" required>
+<option value="">انتخاب کنید</option>
+<option value="repair">تعمیرات</option>
+<option value="installation">نصب</option>
+</select>
+
+<label>دستگاه مورد نظر</label>
+<select id="appliance" required>
+<option value="">انتخاب دستگاه</option>
+<option>گاز رومیزی</option>
+<option>گاز فردار</option>
+<option>هود</option>
+<option>لباسشویی</option>
+<option>ظرفشویی</option>
+<option>یخچال</option>
+<option>فریزر</option>
+<option>ساید بای ساید</option>
+<option>کولر آبی</option>
+<option>آنتن هوایی</option>
+<option>آنتن ماهواره</option>
+</select>
+
+<label>آدرس</label>
+<textarea id="address" placeholder="آدرس محل ارائه خدمات"></textarea>
+
+<label>توضیحات درخواست</label>
+<textarea id="description" placeholder="مشکل یا توضیحات خود را بنویسید"></textarea>
+
+<button type="submit">ثبت درخواست</button>
+</form>
+<p id="message"></p>
+</section>
+</main>
+
+<footer>
+<strong>کیان سرویس</strong><br>
+شماره تماس: 09232795147<br>
+تمام حقوق محفوظ است.
+</footer>
+
+<script>
+document.getElementById('requestForm').addEventListener('submit',function(e){
+e.preventDefault();
+document.getElementById('message').textContent=
+'صفحه اولیه آماده است؛ اتصال ثبت سفارش به سامانه در مرحله بعد انجام می‌شود.';
+});
+</script>
+</body>
+</html>
